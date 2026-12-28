@@ -1,4 +1,4 @@
-# Twittli · River Valley
+# <img src="orb.svg" width="46" alt=""> Twittli · River Valley
 
 Build with blocks, explore the hills and show a voxel companion how to repeat a structure. This repository contains the browser client and a single-player sandbox for trying changes.
 

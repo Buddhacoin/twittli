@@ -529,6 +529,13 @@ function frame(t){
  const step=(dx||dz)?.15*sin(t*.014):0
  hero.a.legs.forEach((b,i)=>b.rotation.x=(i?1:-1)*(speedY?.54:(dx||dz)?step*2.7:.17))
  hero.p.position.lerp(V(px+1.21*cos(yaw),h+.66+.09*sin(t*.004),pz+1.21*sin(yaw)),.135)
+ for(const [id,v] of peers){
+  const phase=t+id*233
+  v.p.position.y=v.a.position.y+.72+.09*sin(phase*.004)
+  v.p.rotation.y=-yaw+.3*sin(phase*.0016)
+  v.p.rotation.z=.09*sin(phase*.002)
+  v.p.userData.eyes.scale.y=max(.1,min(1,abs((phase%4700)-2350)/105))
+ }
  hero.p.rotation.y=-yaw+.24+.24*sin(t*.0016)
  hero.p.rotation.z=.09*sin(t*.002)
  hero.p.userData.eyes.scale.y=max(.1,min(1,abs((t%4700)-2350)/105))
