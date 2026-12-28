@@ -57,6 +57,27 @@ function actor(look=initial,stage=scene,serial){
    if(cut===3)body(hair[1],k*.39,2.326,.203,.332,.343,.332,.4,.4,.5)
   }
  }
+ if(cut===4)for(let i=-3;i<=3;i++)body(hair[abs(i)],0,2.44-.019*i*i,i*.121,.19,.33,.15,.13*i)
+ if(cut===5)for(let i=0;i<6;i++)body(hair[i%4],.07*sin(i),2.29-i*.125,.48+.11*sin(i*.57),.3-i*.029,.19,.22,.33)
+ if(cut===6)for(let i=-4;i<=4;i++)body(hair[abs(i)%4],i*.105,1.93,.36,.13,.8-.04*abs(i),.2)
+ if(cut===7)for(let i=-2;i<=2;i++)body(hair[abs(i)],i*.145,2.35,.03,.18,.38,.72,.44,0,-.17*i)
+ if(style===4)for(let i=0;i<3;i++)body(i===1?gold:0x34446a,0,1.03+i*.14,-.26,.654,.122,.084)
+ if(style===5)for(let i=0;i<4;i++)body(0xfffaf3,0,1+i*.123,-.25,.67,.048,.045)
+ for(const k of [-1,1]){
+  if(style===6){
+   body(0x653724,k*.18,1.17,-.265,.28,.59,.075,0,0,k*.065)
+   for(let j=0;j<3;j++)body(gold,k*.084,1.03+j*.12,-.311,.038,.038,.028)
+  }
+  if(style===7)for(let i=0;i<4;i++)body(i===3?gold:color,k*(.36+i*.034),1.444-i*.158,.304,.24,.21,.17,-.24,0,k*.19)
+  if(extra===4)for(let j=0;j<4;j++)body(j%2?0xa9d6ff:0xfffafa,k*(.48+j*.116),1.23+j*.103,.47,.16,.516-j*.072,.13,0,0,-.36*k)
+  if(extra===5){
+   body(0x243450,k*.196,1.854,-.441,.345,.21,.083)
+   body(0x4bddff,k*.196,1.857,-.49,.28,.14,.026)
+  }
+  if(extra===6)body(gold,k*.32,2.51,0,.104,.21,.146)
+  if(extra===7)body(0x33949c,k*.365,2.44,0,.206,.39,.166,0,0,-.312*k)
+ }
+ if(extra===6){body(gold,0,2.396,0,.846,.1,.79);body(0xff4040,0,2.46,-.406,.137,.16,.067,0,0,.78)}
  if(girl)a.scale.set(.93,.975,.97)
  // Jacket seams, bib, toggles and scarf
  body(orange,0,1.12,-.242,.03,.62,.025)
@@ -200,6 +221,30 @@ function actor(look=initial,stage=scene,serial){
 function hammerParts(body,serial){
  const gold=0xffbc47
    const [sku,num]=String(serial||'base:0').split(':')
+   const trim={quartz:0x67dcff,cedar:0xff863b,basalt:0xff5937,frost:0xa79bff,forge:0xffbf32}[sku]
+   if(trim){
+    const steel=sku==='frost'?0x5081b2:0x29354b
+    body(steel,.56,1.53,-.643,.21,.21,.21)
+    if(sku==='quartz'||sku==='frost'){
+     for(const side of [-1,1])for(let i=1;i<=5;i++){
+      body(i>3?trim:steel,.56,1.55-i*i*.009,-.643+side*i*.084,.159-i*.016,.16-i*.017,.113,side*.17*i)
+      if(sku==='frost'&&i<4)body(0xa6fafa,.56,1.67-i*.026,-.643+side*i*.09,.093,.166-.022*i,.079)
+     }
+    }else if(sku==='cedar'){
+     for(let i=1;i<=4;i++)body(i===4?trim:steel,.56,1.51-i*.014,-.643-i*.079,.164-.017*i,.163+.067*i,.09,-.08)
+     body(trim,.56,1.531,-.493,.158,.14,.112)
+    }else{
+     body(steel,.56,1.505,-.643,.31,.324,.678)
+     for(const side of [-1,1]){
+      body(trim,.56,1.505,-.643+side*.285,.338,.349,.052)
+      body(0x637185,.56,1.505,-.643+side*.377,.365,.373,.122)
+      if(sku==='forge')for(let j=-1;j<2;j++)body(0xffed84,.56+side*.162,1.505,-.643+j*.105,.025,.225,.053,-.29)
+     }
+    }
+    body((Number(num)*2654435761)&0xffffff,.56,1.281,-.643,.109,.105,.109)
+    for(let i=0;i<6;i++)body(i%2?trim:steel,.56,.815+i*.064,-.643,.098,.061,.098)
+    return
+   }
    const bright=['beacon','aurora','atlas'].includes(sku),scan=['scope','aurora','atlas'].includes(sku)
    const accent=sku==='atlas'?0x71ffa2:sku==='aurora'?0xff8fe9:scan?0x28ebfe:gold
    body(serial?0x28365b:0x495567,.56,1.531,-.643,.203,.207,.506)
