@@ -1,10 +1,10 @@
 # Twittli · River Valley
 
-Build with blocks, explore the hills and show a small robot how to repeat a structure. This repository contains the browser client and a single-player sandbox for trying changes.
+Build with blocks, explore the hills and show a voxel companion how to repeat a structure. This repository contains the browser client and a single-player sandbox for trying changes.
 
-[Play Twittli](https://twittli.com/) · [VS Cursor training code](https://github.com/Buddhacoin/vs-cursor/blob/main/src/dialogue.mjs)
+[Play Twittli](https://twittli.com/) · [Twittli training code](https://github.com/Buddhacoin/vs-cursor/blob/main/src/dialogue.mjs)
 
-In the shared world, open **Menu → Pet → Train VS Cursor** to teach your pet which material comes next. Personal training runs on the live server. The local sandbox only replays structures.
+In the shared world, open **Menu → Pet → Train Twittli** to teach your pet which material comes next. Personal training runs on the live server. The local sandbox only replays structures.
 
 ## Local preview
 

@@ -529,7 +529,9 @@ function frame(t){
  const step=(dx||dz)?.15*sin(t*.014):0
  hero.a.legs.forEach((b,i)=>b.rotation.x=(i?1:-1)*(speedY?.54:(dx||dz)?step*2.7:.17))
  hero.p.position.lerp(V(px+1.21*cos(yaw),h+.66+.09*sin(t*.004),pz+1.21*sin(yaw)),.135)
- hero.p.rotation.y=-yaw+.38
+ hero.p.rotation.y=-yaw+.24+.24*sin(t*.0016)
+ hero.p.rotation.z=.09*sin(t*.002)
+ hero.p.userData.eyes.scale.y=max(.1,min(1,abs((t%4700)-2350)/105))
  const D=(innerWidth<600?5.65:5.06)*zoom
  const offset=min(1.66,innerWidth/innerHeight*1.1)*min(zoom,1)
  const eye=V(px,height+1.71,pz)

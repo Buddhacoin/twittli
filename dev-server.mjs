@@ -62,8 +62,8 @@ function sandbox() {
 }
 
 const assets = new Set(['index.html', 'vendor/three.min.js', 'ground.js', 'figures.js', 'valley.js',
-  'world.js', 'wardrobe.js', 'shop.js', 'twittli.svg', 'bird.svg'])
-if (existsSync(new URL('bird.png', import.meta.url))) assets.add('bird.png')
+  'world.js', 'wardrobe.js', 'shop.js', 'twittli.svg', 'orb.svg'])
+if (existsSync(new URL('orb.png', import.meta.url))) assets.add('orb.png')
 const types = { png: 'image/png', js: 'text/javascript', html: 'text/html', svg: 'image/svg+xml' }
 const host = '127.0.0.1'
 const server = createServer((req, res) => {

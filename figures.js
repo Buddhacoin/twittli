@@ -32,7 +32,7 @@ function actor(look=initial,stage=scene,serial){
   const mat=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz)).scale(V(w,h,d)).setPosition(x,y,z)
   batches.get(parent).push([mat,new T.Color(c)])
  }
- const body=(...v)=>tile(a,...v),pet=(...v)=>tile(p,...v)
+ const body=(...v)=>tile(a,...v)
  const skin=[0xffaa70,0xffcca2,0xd78b56,0x99502d,0x613328][tone],ink=0x202542,gold=0xffbc47,navy=[0x333767,0x245482,0x405039,0x4e2e39,0x262537][pants],trim=new T.Color(navy).multiplyScalar(1.7)
  const orange=new T.Color(color).multiplyScalar(.62)
  const hair=[.82,1.1,.68,1.22].map(v=>new T.Color([0x39222a,0xeaa540,0xb13c19,0x181830,0x854ac4][tint]).multiplyScalar(v))
@@ -191,22 +191,7 @@ function actor(look=initial,stage=scene,serial){
   body([0x8c4422,0xa65828,0x743c1c,0xa35a2d][(i+j+4)%4],.483+i*.089,1.238,-.755+j*.089,.089,.445,.089)
   body(max(abs(i),abs(j))===1?0xcc7735:0xf0af60,.483+i*.089,1.464,-.755+j*.089,.089,.017,.089)
  }
- pet(0x202132,0,0,0,.577,.518,.474)
- pet(0x141925,0,0,.224,.52,.45,.092)
- for(const k of [-1,1]){
-  pet(0x343347,k*.28,0,0,.054,.435,.387)
-  pet(0x65bfc5,k*.113,.013,.272,.083,.194,.019)
-  pet(0xffffff,k*.113,.013,.283,.063,.168,.02)
-  for(let i=0;i<3;i++){
-   pet(0xd67c00,k*(.416-i*.03),.078-i*.065,0,.259-.062*i,.081,.099)
-   pet(i?0xffba04:0xffe142,k*(.416-i*.03),.102-i*.065,.028,.249-.062*i,.049,.09)
-  }
-  pet(0x03b6b5,k*.144,-.3,0,.106,.114,.119)
-  pet(0x18e1c4,k*.144,-.334,.025,.14,.076,.156)
-  pet(0x89d118,k*.091,.421+.024*k,0,.175,.064,.081,0,0,k*.46)
-  pet(0xc5e92e,k*.141,.456+.024*k,0,.087,.038,.071,0,0,k*.25)
- }
- pet(0x62a631,0,.333,0,.04,.176,.04)
+ companion(p)
  for(const [parent,tiles] of batches){
   const mesh=new T.InstancedMesh(bevel,cloth,tiles.length)
   tiles.forEach(([mat,c],i)=>{mesh.setMatrixAt(i,mat);mesh.setColorAt(i,c)})
@@ -277,4 +262,43 @@ function hammerParts(body,serial){
    body(0xfff9cd,.56+sign*.138,1.53,-.64,.022,.068,.068,Math.PI/4)
   }
  }
+}
+
+// Build the exposed surfaces once. All players share one geometry.
+let shell,clay
+function companion(group){
+ if(!shell){
+  const vertices=[],colors=[],indices=[]
+  const inside=(x,y,z)=>z<=8&&Math.hypot(x,y,z)<9.55
+  for(let x=-9;x<=9;x++)for(let y=-9;y<=9;y++)for(let z=-9;z<=8;z++){
+   if(!inside(x,y,z))continue
+   const c=new T.Color([0xdc704a,0xd66c47,0xe57953,0xcd623e][Math.abs(x*31+y*11+z*13)%4])
+   for(let k=0;k<3;k++)for(const d of [-1,1]){
+    const center=[x,y,z];center[k]+=d
+    if(inside(...center))continue
+    center[k]-=d*.5
+    const n=vertices.length/3
+    for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+     const pt=center.slice()
+     pt[(k+1)%3]+=u*.5;pt[(k+2)%3]+=v*d*.5
+     vertices.push(...pt.map(t=>t*.036));colors.push(c.r,c.g,c.b)
+    }
+    indices.push(n,n+1,n+2,n,n+2,n+3)
+   }
+  }
+  shell=new T.BufferGeometry()
+  shell.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  shell.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  shell.setIndex(indices);shell.computeVertexNormals()
+  clay=new T.MeshStandardMaterial({vertexColors:true,roughness:.94})
+ }
+ const orb=new T.Mesh(shell,clay)
+ orb.castShadow=true;group.add(orb)
+ const eyes=new T.Group()
+ for(const sign of [-1,1]){
+  const eye=new T.Mesh(cube,cloth)
+  eye.position.set(sign*.09,.036,.31);eye.scale.set(.072,.18,.012)
+  eyes.add(eye)
+ }
+ group.add(eyes);group.userData.eyes=eyes
 }
