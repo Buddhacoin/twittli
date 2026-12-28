@@ -96,3 +96,12 @@ test('a canopy between the player and camera shortens the orbit',()=>{
  assert.ok(run('hero.a.visible'))
  run('indexScenery([])')
 })
+
+test('home and a live edit inside the player leave a walkable exit',()=>{
+ run('start(0,7.6);height=1;placed.set("0,2,8",{});for(let y=1;y<=3;y++)placed.set([-1,y,8].join(),{})')
+ assert.equal(run('freeBody(px,height,pz)'),false)
+ assert.ok(run('unstick();freeBody(px,height,pz)'))
+ assert.equal(run('placed.size'),4)
+ assert.ok(run('const prevZ=pz;run(.15,0,-1);pz!==prevZ'))
+ assert.ok(run('placed.set([round(px),floor(height),round(pz)].join(),{});unstick();freeBody(px,height,pz)'))
+})

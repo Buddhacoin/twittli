@@ -277,7 +277,13 @@ function companion(group,kind='sprout'){
    }
    const jade=kind==='jade',bunny=kind==='bunny'
    const body=jade?0x2dc3a4:bunny?0xf78eac:0x202132
-   if(jade){
+   if(kind==='ginger'){
+    const palette=[0xd66a43,0xcf603c,0xdc704a,0xe57953,0xd97550]
+    for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+     const ink=palette[Math.abs(i*13+j*23+i*j*7)%5]
+     part(ink,i*.052,j*.052,0,.0525,.0525,Math.abs(i)===5&&Math.abs(j)===5?.456:.56)
+    }
+   }else if(jade){
     for(let i=-4;i<=4;i++){
      const w=.76-.146*Math.abs(i)
      part(i%2?0x1eae98:body,0,i*.083,0,w,.087,w*.8)
@@ -302,7 +308,7 @@ function companion(group,kind='sprout'){
      part(0xffcbd6,k*.152,.398,.073,.071,.227,.015,-k*.14)
      part(0xffccb9,k*.178,-.084,.274,.087,.032,.014)
     }
-    if(!jade){
+    if(!jade&&kind!=='ginger'){
      part(kind==='sprout'?0x18e1c4:bunny?0xffcbce:0x474454,k*.144,-.31,.025,.14,.094,.156)
      if(kind==='onyx')part(0x4c4866,k*.299,0,0,.062,.28,.234)
     }
@@ -347,7 +353,7 @@ function companion(group,kind='sprout'){
  for(const sign of [-1,1]){
   const eye=new T.Mesh(cube,cloth)
   const round=kind==='midnight'||kind==='ember'
-  eye.position.set(sign*(round?.09:.105),round?.036:.015,round?.31:kind==='jade'?.339:.279)
+  eye.position.set(sign*(round?.09:.105),round?.036:.015,round?.31:kind==='jade'?.339:kind==='ginger'?.286:.279)
   eye.scale.set(.072,.18,.012)
   eyes.add(eye)
  }

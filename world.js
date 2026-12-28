@@ -233,12 +233,11 @@ $('pet').onclick=()=>{
  const actions=teach?[['Запомнить',async()=>{if(shown<2)throw Error('Покажите ещё один блок');pattern=(await api('learn',{skill:shown})).pattern;teach=false;close();say('Питомец запомнил '+shown+' блоков')}]]:[['Показать',()=>{teach=true;repeat=false;shown=0;close();say('Поставьте 2–6 блоков рядом. Затем нажмите «Питомец»')}]]
  if(pattern)actions.push(['Повторить',()=>{repeat=true;teach=false;close();say('Выберите место для копии')}])
  actions.push(['Закрыть',close])
- const styles=['sprout','onyx','midnight','jade','bunny']
- const labels=ru?['Росток','Оникс','Полночь','Нефрит','Зефир']:['Sprout','Onyx','Midnight','Jade','Mallow']
- actions.unshift([ru?'Выбрать питомца':'Choose pet',()=>modal(ru?'Питомцы':'Pets','',styles.map((kind,i)=>[labels[i],()=>{user.pet=kind;setPlayer(hero.look);close()}]))])
+ const styles=['sprout','onyx','jade','bunny']
+ const labels=ru?['Росток','Оникс','Нефрит','Зефир']:['Sprout','Onyx','Jade','Mallow']
  modal(labels[styles.indexOf(user.pet||'sprout')],teach?'Показано блоков — '+shown:'Питомец запоминает форму и материалы постройки. Затем сможет повторить её на новом месте.',actions)
 }
-$('reset').onclick=()=>{px=0;pz=7.6;yaw=0;pitch=.095;zoom=1;turnPlayer(false)}
+$('reset').onclick=()=>{cancelInput();px=0;pz=7.6;height=support(px,pz,1);speedY=0;unstick();yaw=0;pitch=.095;zoom=1;turnPlayer(false)}
 const draw=()=>{
  $('bar').replaceChildren()
  mats.forEach((c,i)=>{
@@ -273,6 +272,7 @@ async function sync(){
   const next=new Map(state.digs.map(d=>[d.x+','+d.z,d.depth]))
   if(next.size!==(globalThis.digs?.size||0)||[...next].some(([k,v])=>globalThis.digs?.get(k)!==v)){globalThis.digs=next;centerX=Infinity}
   replaceBlocks(state.blocks)
+  unstick()
   for(const [id,v] of peers)if(!state.peers.some(p=>p.id===id)){for(const obj of [v.a,v.p]){scene.remove(obj);obj.traverse(b=>{if(b.isInstancedMesh)b.dispose()})}peers.delete(id)}
   for(const r of state.peers){
    const look=r.look||initial
@@ -390,6 +390,21 @@ function freeBody(x,y,z){
   for(let j=floor(y+.0001);j<y+bodyHeight;j++)if(placed.has([i,j,k].join()))return false
  }
  return true
+}
+// A remote edit can intersect the avatar, including at the home position.
+function unstick(){
+ if(freeBody(px,height,pz))return
+ const x=round(px),z=round(pz)
+ for(let r=0;r<=12;r++){
+  for(let i=-r;i<=r;i++)for(let k=-r;k<=r;k++){
+   if(max(abs(i),abs(k))!==r)continue
+   const a=x+i,b=z+k,h=level(a,b)
+   if(!freeBody(a,h,b))continue
+   if(![[0,-1],[1,0],[0,1],[-1,0]].some(([u,v])=>freeBody(a+u,h,b+v)))continue
+   px=a;pz=b;height=h;speedY=0
+   return
+  }
+ }
 }
 function jump(){
  if(!panel.hidden||draft||speedY!==0||height>support(px,pz,height)+.01)return

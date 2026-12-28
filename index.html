@@ -93,6 +93,7 @@ body:has(#panel:not([hidden])) :is(#pad,#controls,footer,#tip),body.editing #con
 .spin:after{content:"↻";position:absolute;right:6px;top:5px;color:var(--swatch);font-size:16px}
 .spin canvas{position:static;width:100%;height:clamp(92px,17vh,146px);object-fit:contain;filter:drop-shadow(0 5px 5px #0005)}
 @media(max-width:480px){.hammerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+header img{box-sizing:content-box;background:white;border-radius:99px;padding:5px 13px 5px 6px;box-shadow:0 2px 8px #18354822}
 </style>
 <header><img alt="Twittli" src="twittli.svg"><button id="team">Войти</button><button id="support" aria-label="Twittli" title="Twittli"><span aria-hidden="true">$</span></button><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></header>
 <div id="tip"></div>

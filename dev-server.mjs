@@ -5,7 +5,7 @@ import { english } from './english.mjs'
 
 function sandbox() {
   const name = ru ? 'Строитель' : 'Builder'
-  const player = { id: 1, name, look: null, skill: null, history: [], items: [] }
+  const player = { id: 1, name, pet:['sprout','onyx','jade','bunny'][Math.floor(Math.random()*4)], look: null, skill: null, history: [], items: [] }
   const blocks = new Map(), digs = new Map()
   const record = step => {
     player.history.unshift(step)
