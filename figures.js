@@ -20,7 +20,7 @@ function release(v){
   obj.traverse(b=>{if(b.isInstancedMesh)b.dispose()})
  }
 }
-function actor(look=initial,stage=scene,serial){
+function actor(look=initial,stage=scene,serial,kind){
  const [girl,tone,cut,tint,face,style,dye,pants,extra,tool]=look,color=dyes[dye]
  bevel??=chamferedCube()
  cloth??=new T.MeshStandardMaterial({roughness:.8})
@@ -191,7 +191,7 @@ function actor(look=initial,stage=scene,serial){
   body([0x8c4422,0xa65828,0x743c1c,0xa35a2d][(i+j+4)%4],.483+i*.089,1.238,-.755+j*.089,.089,.445,.089)
   body(max(abs(i),abs(j))===1?0xcc7735:0xf0af60,.483+i*.089,1.464,-.755+j*.089,.089,.017,.089)
  }
- companion(p)
+ companion(p,kind)
  for(const [parent,tiles] of batches){
   const mesh=new T.InstancedMesh(bevel,cloth,tiles.length)
   tiles.forEach(([mat,c],i)=>{mesh.setMatrixAt(i,mat);mesh.setColorAt(i,c)})
@@ -265,8 +265,55 @@ function hammerParts(body,serial){
 }
 
 // Build the exposed surfaces once. All players share one geometry.
-let shell,clay
-function companion(group){
+let shell,clay,midnightClay
+const petModels=new Map()
+function companion(group,kind='sprout'){
+ group.userData.kind=kind
+ if(kind!=='ember'&&kind!=='midnight'){
+  if(!petModels.has(kind)){
+   const tiles=[]
+   function part(color,x,y,z,w,h,d,angle=0){
+    tiles.push([new T.Matrix4().makeRotationZ(angle).scale(V(w,h,d)).setPosition(x,y,z),new T.Color(color)])
+   }
+   const jade=kind==='jade',bunny=kind==='bunny'
+   const body=jade?0x2dc3a4:bunny?0xf78eac:0x202132
+   if(jade){
+    for(let i=-4;i<=4;i++){
+     const w=.76-.146*Math.abs(i)
+     part(i%2?0x1eae98:body,0,i*.083,0,w,.087,w*.8)
+    }
+    part(0x153844,0,0,.276,.442,.242,.112)
+   }else{
+    part(body,0,0,0,.577,.518,.474)
+    part(bunny?0x54283e:0x141925,0,0,.224,.52,.45,.092)
+   }
+   for(const k of [-1,1]){
+    if(kind==='sprout'){
+     part(0x343347,k*.28,0,0,.054,.435,.387)
+     for(let i=0;i<3;i++){
+      part(0xd67c00,k*(.416-i*.03),.078-i*.065,0,.259-.062*i,.081,.099)
+      part(i?0xffba04:0xffe142,k*(.416-i*.03),.102-i*.065,.028,.249-.062*i,.049,.09)
+     }
+     part(0x89d118,k*.091,.421+.024*k,0,.175,.064,.081,k*.46)
+     part(0xc5e92e,k*.141,.456+.024*k,0,.087,.038,.071,k*.25)
+    }
+    if(bunny){
+     part(body,k*.152,.38,0,.14,.356,.14,-k*.14)
+     part(0xffcbd6,k*.152,.398,.073,.071,.227,.015,-k*.14)
+     part(0xffccb9,k*.178,-.084,.274,.087,.032,.014)
+    }
+    if(!jade){
+     part(kind==='sprout'?0x18e1c4:bunny?0xffcbce:0x474454,k*.144,-.31,.025,.14,.094,.156)
+     if(kind==='onyx')part(0x4c4866,k*.299,0,0,.062,.28,.234)
+    }
+   }
+   if(kind==='sprout')part(0x62a631,0,.333,0,.04,.176,.04)
+   const mesh=new T.InstancedMesh(bevel,cloth,tiles.length)
+   tiles.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
+   mesh.castShadow=true;petModels.set(kind,mesh)
+  }
+  group.add(petModels.get(kind).clone())
+ }else{
  if(!shell){
   const vertices=[],colors=[],indices=[]
   const inside=(x,y,z)=>z<=8&&Math.hypot(x,y,z)<9.55
@@ -292,12 +339,16 @@ function companion(group){
   shell.setIndex(indices);shell.computeVertexNormals()
   clay=new T.MeshStandardMaterial({vertexColors:true,roughness:.94})
  }
- const orb=new T.Mesh(shell,clay)
+ midnightClay??=new T.MeshStandardMaterial({color:0x242334,roughness:.89})
+ const orb=new T.Mesh(shell,kind==='midnight'?midnightClay:clay)
  orb.castShadow=true;group.add(orb)
+ }
  const eyes=new T.Group()
  for(const sign of [-1,1]){
   const eye=new T.Mesh(cube,cloth)
-  eye.position.set(sign*.09,.036,.31);eye.scale.set(.072,.18,.012)
+  const round=kind==='midnight'||kind==='ember'
+  eye.position.set(sign*(round?.09:.105),round?.036:.015,round?.31:kind==='jade'?.339:.279)
+  eye.scale.set(.072,.18,.012)
   eyes.add(eye)
  }
  group.add(eyes);group.userData.eyes=eyes

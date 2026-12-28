@@ -41,7 +41,7 @@ function updatePreview(){
 }
 function setPlayer(look){
  const old=hero
- hero=actor(look||initial,scene,user?.item)
+ hero=actor(look||initial,scene,user?.item,user?.pet)
  hero.a.position.copy(old.a.position);hero.p.position.copy(old.p.position)
  release(old);mark=null
  $('equip').textContent='↻ '+fields[9][hero.look[9]+1]

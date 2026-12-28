@@ -233,7 +233,10 @@ $('pet').onclick=()=>{
  const actions=teach?[['Запомнить',async()=>{if(shown<2)throw Error('Покажите ещё один блок');pattern=(await api('learn',{skill:shown})).pattern;teach=false;close();say('Питомец запомнил '+shown+' блоков')}]]:[['Показать',()=>{teach=true;repeat=false;shown=0;close();say('Поставьте 2–6 блоков рядом. Затем нажмите «Питомец»')}]]
  if(pattern)actions.push(['Повторить',()=>{repeat=true;teach=false;close();say('Выберите место для копии')}])
  actions.push(['Закрыть',close])
- modal('Росток',teach?'Показано блоков — '+shown:'Питомец запоминает форму и материалы постройки. Затем сможет повторить её на новом месте.',actions)
+ const styles=['sprout','onyx','midnight','jade','bunny']
+ const labels=ru?['Росток','Оникс','Полночь','Нефрит','Зефир']:['Sprout','Onyx','Midnight','Jade','Mallow']
+ actions.unshift([ru?'Выбрать питомца':'Choose pet',()=>modal(ru?'Питомцы':'Pets','',styles.map((kind,i)=>[labels[i],()=>{user.pet=kind;setPlayer(hero.look);close()}]))])
+ modal(labels[styles.indexOf(user.pet||'sprout')],teach?'Показано блоков — '+shown:'Питомец запоминает форму и материалы постройки. Затем сможет повторить её на новом месте.',actions)
 }
 $('reset').onclick=()=>{px=0;pz=7.6;yaw=0;pitch=.095;zoom=1;turnPlayer(false)}
 const draw=()=>{
@@ -368,7 +371,7 @@ async function build(x,y,remove,locked){
    await api('place',{x:b.x+dx,y:h+dy,z:b.z+dz,material})
    if(teach&&material>=0)shown=min(6,shown+1)
   }
-  say(repeat?'Росток повторил постройку':teach?'Показано '+shown+' из 6':remove?'Блок убран':'Блок сохранён · Правая кнопка убирает блок')
+  say(repeat?(ru?'Питомец повторил постройку':'Pet copied the build'):teach?'Показано '+shown+' из 6':remove?'Блок убран':'Блок сохранён · Правая кнопка убирает блок')
  }catch(e){say(e.message)}finally{repeat=false;busy=false;await sync()}
 }
 let height=1,speedY=0
