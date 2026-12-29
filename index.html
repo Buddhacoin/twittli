@@ -93,12 +93,13 @@ body:has(#panel:not([hidden])) :is(#pad,#controls,footer,#tip),body.editing #con
 .spin:after{content:"↻";position:absolute;right:6px;top:5px;color:var(--swatch);font-size:16px}
 .spin canvas{position:static;width:100%;height:clamp(92px,17vh,146px);object-fit:contain;filter:drop-shadow(0 5px 5px #0005)}
 @media(max-width:480px){.hammerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-header img{box-sizing:content-box;background:white;border-radius:99px;padding:5px 13px 5px 6px;box-shadow:0 2px 8px #18354822}
+header img{box-sizing:content-box;background:white;border-radius:99px;width:clamp(68px,22vw,99px);padding:4px 10px 4px 5px;box-shadow:0 2px 8px #18354822}
+#tools a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:white;color:#232321;text-decoration:none;border-radius:24px;font:700 14px system-ui}#tools a img{width:23px;height:23px}
 </style>
 <header><img alt="Twittli" src="twittli.svg"><button id="team">Войти</button><button id="support" aria-label="Twittli" title="Twittli"><span aria-hidden="true">$</span></button><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></header>
 <div id="tip"></div>
 <div id="pad"><i></i></div><footer><div id="bar"></div></footer>
-<nav id="tools" hidden><button id="equip" title="Сменить инструмент">Блок</button><button id="pet">Питомец</button><button id="dress">Образ</button><button id="face">Повернуть</button><button id="reset">Домой</button><button id="language">EN</button></nav>
+<nav id="tools" hidden><button id="equip" title="Сменить инструмент">Блок</button><button id="pet">Питомец</button><button id="dress">Образ</button><button id="face">Повернуть</button><button id="reset">Домой</button><button id="language">EN</button><a href="https://twittli.com/cursor/?lang=ru"><img alt="" src="orb.svg">VS Cursor</a></nav>
 <div id="controls"><button id="act"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10"/></svg><span></span></button><button id="jump" aria-label="Прыжок">↑</button></div>
 <div id="studio"><h2>Мой персонаж<button id="turn">Повернуть ↻</button></h2><article><div id="styles"></div><div id="options"></div></article><section><button id="cancel">Отмена</button><button id="save">Сохранить</button></section></div>
 <aside id="panel" hidden></aside><div id="error" hidden></div>
