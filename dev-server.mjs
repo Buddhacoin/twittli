@@ -43,7 +43,7 @@ function sandbox() {
         return record({ x, y, z, material })
       case 'dig': {
         const depth = digs.get(column)?.depth || 0
-        if (!ground.canDig(x, z) || depth >= Math.min(3, ground.surface(x, z)) ||
+        if (!ground.canDig(x, z) || y !== ground.surface(x,z)-depth-1 ||
             [...blocks.values()].some(b => b.x === x && b.z === z)) throw Error('Cannot dig here')
         digs.set(column, { x, z, depth: depth + 1 })
         return record({ x, y: ground.surface(x, z) - depth - 1, z, material: -2 })

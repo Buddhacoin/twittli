@@ -151,8 +151,10 @@ function town(cx,cz){
  for(let x=cx-37;x<=cx+37;x++)for(let z=farZ;z<=cz+37;z++){
   const h=land(x,z),r=rnd(x,z),street=abs(x)<16&&z<=-5&&z>=-17&&(x===0||z===-7)
   const ridge=z<=-22&&h>4&&abs(x)<=42
-  box(x,(h-3)/2,z,1,h+3,1,ridge?[0x7485a0,0x8995a8,0x646e81][floor(r*3)]:0x936743)
-  box(x,h-.16,z,1,.32,1,h>=13?0xffffff:h<0?0x72aa96:street||h===0?0xe1bb7d:[0x8ac534,0x9aca45,0x80b934,0x89bf38][floor(r*4)])
+  // Extend only exposed columns. A shaft costs the same at any depth.
+  const bottom=min(h-1,-3,land(x+1,z),land(x-1,z),land(x,z+1),land(x,z-1))
+  box(x,(h+bottom)/2-.02,z,1,h-bottom-.04,1,ridge?[0x7485a0,0x8995a8,0x646e81][floor(r*3)]:0x936743)
+  box(x,h-.16,z,1,.32,1,h>=13?0xffffff:h<0?(ground.surface(x,z)<0?0x72aa96:0x84796c):street||h===0?0xe1bb7d:[0x8ac534,0x9aca45,0x80b934,0x89bf38][floor(r*4)])
   if(h<1||street&&z!==-11)continue
   if(abs(x)<=15&&z>=-17&&z<=-6){
    if(z===-11&&x%7===0)home(x+3,h,z,r,x===0)
@@ -166,7 +168,19 @@ function town(cx,cz){
  indexScenery(blocks)
  terrain=assemble(blocks,base)
  if(!water)water=lake()
- water.position.set(cx,-.14,cz)
+ // Water covers the natural river only, never excavations.
+ if(water.position.y!==-.14||water.position.x!==cx||water.position.z!==cz){
+  const vertices=[]
+  for(let i=-52;i<=52;i++)for(let j=-52;j<=52;j++){
+   if(ground.surface(cx+i,cz+j)>=0)continue
+   const x=i-.5,z=-j-.5
+   vertices.push(x,z,0,x+1,z,0,x+1,z+1,0,x,z,0,x+1,z+1,0,x,z+1,0)
+  }
+  water.geometry.dispose()
+  water.geometry=new T.BufferGeometry()
+  water.geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  water.position.set(cx,-.14,cz)
+ }
 }
 // Six materials share the same grid and colliders. Cache faces across players.
 function blockFace(id,cap){
@@ -287,7 +301,7 @@ async function sync(){
  }catch(e){say(e.message)}finally{loading=false}
 }
 setInterval(sync,500)
-function floorY(x,z){return ground.bridge(x,z)?1:max(0,land(x,z))}
+function floorY(x,z){return ground.bridge(x,z)?1:ground.surface(x,z)<0?0:land(x,z)}
 function level(x,z){
  x=round(x);z=round(z)
  let h=floorY(x,z)
@@ -323,7 +337,7 @@ function target(x,y,remove=false){
     return
    }
    if(mode===4){
-    if(block||!ground.canDig(X,Z)||land(X,Z)<=0||(globalThis.digs?.get(X+','+Z)||0)>=3)return
+    if(block||!ground.canDig(X,Z)||Y!==land(X,Z)-1)return
     if(nearby(X,Y,Z))return {x:X,y:Y,z:Z,dig:true}
     return
    }
@@ -342,20 +356,33 @@ function target(x,y,remove=false){
  }
 }
 let busy=false
+async function excavate(b,down=false){
+ if(busy||!user||draft||!panel.hidden)return
+ busy=true
+ try{
+  await sync()
+  await api('dig',{x:b.x,y:b.y,z:b.z})
+  if(down&&round(px)===b.x&&round(pz)===b.z&&freeBody(b.x,height,b.z)){
+   px=b.x;pz=b.z;hover=null
+  }
+  say((ru?'Глубина · ':'Depth · ')+(ground.surface(b.x,b.z)-b.y))
+ }catch(e){say(e.message)}finally{await sync();busy=false}
+}
+function digDown(){
+ if(!user)return login()
+ const x=round(px),z=round(pz)
+ if(hero.look[9]!==4||draft||!panel.hidden||busy||speedY)return
+ if(!ground.canDig(x,z)||height!==floorY(x,z))return say(ru?'Встаньте на грунт':'Stand on diggable ground')
+ return excavate({x,y:height-1,z},true)
+}
+$('down').onclick=digDown
+$('down').textContent=ru?'↓ Копать вниз':'↓ Dig down'
 async function build(x,y,remove,locked){
  if(!user||!panel.hidden||busy)return
  const b=target(x,y,remove)
  if(!b)return say('Подойдите ближе')
  if(locked!==undefined&&(!locked||b.x!==locked.x||b.y!==locked.y||b.z!==locked.z))return
- if(b.dig){
-  busy=true
-  try{
-   await sync()
-   await api('dig',{x:b.x,z:b.z})
-   say('Грунт добыт')
-  }catch(e){say(e.message)}finally{busy=false;await sync()}
-  return
- }
+ if(b.dig)return excavate(b)
  if(!remove&&!repeat&&!teach&&hero.look[9]===2){
   if(!mark){mark=b;return say('Выберите вторую точку')}
   say('Расстояние в блоках · '+Math.hypot(b.x-mark.x,b.y-mark.y,b.z-mark.z).toFixed(1));mark=null;return
@@ -377,10 +404,15 @@ async function build(x,y,remove,locked){
 let height=1,speedY=0
 const radius=.26,bodyHeight=2.34
 function support(x,z,y){
- let top=0
+ let top=-Infinity
  for(let i=round(x-radius);i<=round(x+radius);i++)for(let k=round(z-radius);k<=round(z+radius);k++){
   top=max(top,floorY(i,k))
-  for(let j=floor(y+.0001)-1;j>=top;j--)if(placed.has([i,j,k].join())){top=j+1;break}
+  if(y-top>16){
+   for(const b of placed.values()){
+    const r=b.userData
+    if(r&&r.x===i&&r.z===k&&r.y+1<=y+.0001)top=max(top,r.y+1)
+   }
+  }else for(let j=floor(y+.0001)-1;j>=top;j--)if(placed.has([i,j,k].join())){top=j+1;break}
  }
  return top
 }
@@ -431,7 +463,7 @@ function advance(dt,dx,dz){
   const next=height+speedY*t-10*t*t,baseY=support(px,pz,height)
   if(next<=baseY){height=baseY;speedY=0}
   else if(next>height&&!freeBody(px,next,pz))speedY=0
-  else {height=next;speedY-=20*t}
+  else {height=next;speedY=max(-32,speedY-20*t)}
  }
 }
 let pointer=null,joy=[0,0],hover=null,zoom=1,pinch=null
@@ -456,6 +488,7 @@ const keys=new Set()
 onkeydown=e=>{
  if(e.code==='Escape'){if(draft)exitStudio();else if(!panel.hidden)close();else toggleTools($('tools').hidden);return}
  if(draft||!panel.hidden||e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.code==='KeyF'&&!e.repeat&&hero.look[9]===4){digDown();return}
  if(e.code==='KeyE'&&!e.repeat){act();return}
  if(e.code==='KeyQ'&&!e.repeat){$('equip').click();return}
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump();return}
@@ -571,7 +604,7 @@ function frame(t){
   if(point.y<floorY(X,Z)+.2||cameraBlocked(point.x,point.y,point.z)||placed.has([X,Y,Z].join()))break
   fraction=i/80
  }
- if(fraction*D<2.1||pitch<-.45||zoom<.45)fraction=0
+ if(height<ground.surface(round(px),round(pz))-1||fraction*D<2.1||pitch<-.45||zoom<.45)fraction=0
  camera.position.addScaledVector(desired,fraction)
  hero.a.visible=fraction>0
  camera.lookAt(camera.position.clone().add(dir))
@@ -580,6 +613,7 @@ function frame(t){
  const next=target(hover?.x??innerWidth*.56,hover?.y??innerHeight*.68,removing)
  ghost.visible=Boolean(user&&next&&panel.hidden&&!busy&&!pointer?.drag)
  $('act').classList.toggle('ready',ghost.visible)
+ $('down').hidden=hero.look[9]!==4
  if(next)ghost.position.set(next.x,next.y+(next.dig ? .518 : .5),next.z)
  renderer.render(scene,camera)
  requestAnimationFrame(frame)

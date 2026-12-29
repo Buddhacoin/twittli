@@ -105,3 +105,16 @@ test('home and a live edit inside the player leave a walkable exit',()=>{
  assert.ok(run('const prevZ=pz;run(.15,0,-1);pz!==prevZ'))
  assert.ok(run('placed.set([round(px),floor(height),round(pz)].join(),{});unstick();freeBody(px,height,pz)'))
 })
+
+test('deep shaft, negative floor, underground blocks and river collision',()=>{
+ run("start(0,9);digs.set('0,9',1025);run(36,0,0);orbit()")
+ assert.equal(run('height'),-1024)
+ assert.ok(run('!hero.a.visible&&camera.position.y>height'))
+ run("run(1,1,0)")
+ assert.ok(run('px<.25'))
+ run("px=0;hero.look[9]=4;pitch=1.33;orbit()")
+ assert.equal(run('target(800,450)?.y'),-1025)
+ run("placed.set('0,-100,9',{userData:{x:0,y:-100,z:9}})")
+ assert.equal(run("support(0,9,1)"),-99)
+ assert.equal(run("floorY(0,0)"),0)
+})
